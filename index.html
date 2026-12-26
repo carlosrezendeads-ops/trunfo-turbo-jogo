@@ -48,7 +48,31 @@ h2{font-size:26px;font-weight:900;margin:6px 0 10px}
 .rows>*{background:#2d2d34;border-radius:7px;padding:3px 9px;text-align:left;min-height:48px;line-height:1.15}
 .rows span{display:block;font-size:13px;color:#aaa}.rows b{font-size:19px;font-weight:800}
 .rows button:enabled:hover{background:#3a3a44}
-.rows .on{background:var(--c);color:#111}.rows .on span{color:#222}
+.rows>*{transition:transform .18s,box-shadow .18s}
+.rows .on,.rows button.on:hover{background:var(--c);color:#111;transform:scale(1.1);box-shadow:0 0 0 2px #fff,0 6px 18px #000c;position:relative;z-index:2;animation:pop .28s}.rows .on span{color:#222}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.18)}100%{transform:scale(1.1)}}
+/* duelo (resultado) */
+.duelo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 18px}
+.lado{text-align:center}.lado .quem{font-weight:900;font-size:17px;margin-bottom:5px}
+.duelo .card{padding:5px;border-radius:12px}
+.duelo .card .top{padding:0 3px 4px}.duelo .code{font-size:12px;padding:0 5px}.duelo .brand{display:none}
+.duelo .who{width:38px;height:38px;left:4px;bottom:4px;border-width:2px;font-size:13px}
+.duelo .film{font-size:8.5px;bottom:5px;padding:1px 4px;border-left-width:3px}
+.duelo .stt{font-size:8.5px;padding:0 4px;top:4px;right:4px}
+.duelo .card h3{font-size:15px;margin:5px 3px 0;text-align:left;min-height:30px}
+.duelo .owner{font-size:11px;margin:0 3px 4px;text-align:left}
+.duelo .rows{gap:3px}.duelo .rows>*{min-height:34px;padding:2px 5px}
+.duelo .rows span{font-size:9.5px}.duelo .rows b{font-size:12.5px}
+.duelo .corpo{transition:filter .4s .5s}
+.duelo .card.foc .corpo{filter:brightness(.32) saturate(.6)}
+.foco{position:absolute;left:50%;top:50%;width:88%;transform:translate(-50%,-50%) scale(.4);opacity:0;background:var(--c);color:#111;border-radius:12px;padding:10px 6px;box-shadow:0 0 0 3px #fff,0 10px 30px #000;z-index:3;transition:transform .45s cubic-bezier(.2,1.6,.4,1) .6s,opacity .25s .6s}
+.foco span{display:block;font-size:13px;font-weight:800}.foco b{display:block;font-size:24px;font-weight:900;line-height:1.05}
+.duelo .card.foc .foco{transform:translate(-50%,-50%) scale(1);opacity:1}
+.duelo .card.venceu{animation:pisca .7s 1.2s 4 both}
+.duelo .card.venceu .foco{background:var(--ok)}
+.duelo .card.venceu::after{content:'VENCEU';position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:var(--ok);color:#111;font-weight:900;font-size:13px;padding:1px 10px;border-radius:999px;z-index:4;opacity:0;animation:aparece .3s 1.1s forwards}
+@keyframes pisca{0%,100%{box-shadow:0 0 0 3px var(--ok),0 0 26px #2fbf71cc}50%{box-shadow:0 0 0 3px #2fbf7133,0 0 0 #0000}}
+@keyframes aparece{to{opacity:1}}
 .card.ganhou{box-shadow:0 0 0 3px var(--ok),0 0 28px #2fbf7188}
 /* mini */
 .mini{width:118px;flex:none;border-radius:10px;background:#1d1d23;box-shadow:0 0 0 2px var(--c);padding:4px;position:relative;text-align:left;min-height:0}
@@ -104,23 +128,16 @@ dialog li{margin:0 0 6px 20px}
   <h1>TRUNFO<br><span>TURBO</span></h1>
   <p class="sub">Os carros de Velozes e Furiosos</p>
   <p class="aviso" id="ola"></p>
-  <button class="btn pri" data-ir="cpu">Jogar contra o computador</button>
+  <button class="btn pri" data-bots="1">Jogar contra o computador</button>
   <button class="btn" data-ir="amigos">Jogar com amigos</button>
   <div class="row"><button class="btn sec" data-ir="time">Meu time</button><button class="btn sec" data-ir="garagem" id="b-garagem">Garagem</button></div>
   <button class="btn sec" id="b-regras">Como jogar</button>
 </section>
 
-<section class="tela" id="t-cpu">
-  <button class="voltar" data-ir="inicio">‹ Voltar</button>
-  <h2>Contra o computador</h2>
-  <p class="aviso">Quantos rivais?</p>
-  <div class="row"><button class="btn" data-bots="1">1</button><button class="btn" data-bots="2">2</button><button class="btn" data-bots="3">3</button></div>
-</section>
-
 <section class="tela" id="t-amigos">
   <button class="voltar" data-ir="inicio">‹ Voltar</button>
   <h2>Jogar com amigos</h2>
-  <p class="aviso">Até 4 pessoas, cada uma no seu celular.</p>
+  <p class="aviso">Você contra um amigo, cada um no seu celular.</p>
   <button class="btn pri" id="b-criar">Criar sala</button>
   <p class="aviso">ou entre com o código que seu amigo passar:</p>
   <div class="row"><input id="i-codigo" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" style="text-transform:uppercase;text-align:center;font-size:24px;font-weight:900;letter-spacing:.2em"><button class="btn" id="b-entrar" style="margin:0;flex:0 0 120px">Entrar</button></div>
@@ -135,7 +152,7 @@ dialog li{margin:0 0 6px 20px}
   <p class="aviso" id="s-dica"></p>
   <div id="s-jogadores" style="text-align:center;margin:12px 0"></div>
   <div id="s-host">
-    <button class="btn sec" id="b-addbot">+ Colocar o computador</button>
+    <button class="btn sec" id="b-addbot" hidden>+ Colocar o computador</button>
     <button class="btn pri" id="b-comecar">Começar partida</button>
   </div>
   <p class="aviso" id="s-msg"></p>
@@ -191,7 +208,7 @@ dialog li{margin:0 0 6px 20px}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const KEY = 'trunfo-turbo-vf-1', TOTAL = 8, MAXJ = 4;
+const KEY = 'trunfo-turbo-vf-1', TOTAL = 8, MAXJ = 2;
 const fmt = (v, d) => v.toLocaleString('pt-BR', d);
 
 /* ---------- perfil ---------- */
@@ -222,11 +239,11 @@ function cartaHTML(id, o = {}) {
   const c = CARTA[id], d = DONOS[c.dono], f = F[c.filme];
   const cls = ['card', c.v && 'vilao', c.st && 'st', o.ganhou && 'ganhou'].filter(Boolean).join(' ');
   const T = o.escolher ? 'button' : 'div';
-  return `<div class="${cls}" style="--p:${d[2]}">
+  return `<div class="${cls}" style="--p:${d[2]}">${o.foco != null ? `<div class="foco"><span>${ATRIB[o.foco].n}</span><b>${valor(c, o.foco)}</b></div>` : ''}<div class="corpo">
   <div class="top"><span class="code">${c.cod}</span><span class="brand">TRUNFO TURBO${c.v ? ' · VILÃO' : ''}</span></div>
   ${foto(c)}${c.st ? '<span class="stt">SUPER TRUNFO</span>' : ''}<span class="who">${d[1]}<img src="img/rosto-${c.dono}.webp" alt="${d[0]}" onerror="this.remove()"></span><span class="film">${f[0]}<small>${f[1]}</small></span></div>
   <h3>${c.nome}</h3><p class="owner">Dono: <b>${d[0]}</b></p>
-  <div class="rows">${ATRIB.map((a, k) => `<${T} ${o.escolher ? `data-k="${k}"` : ''} class="${o.k === k ? 'on' : ''}"><span>${a.n}</span><b>${valor(c, k)}</b></${T}>`).join('')}</div></div>`;
+  <div class="rows">${ATRIB.map((a, k) => `<${T} ${o.escolher ? `data-k="${k}"` : ''} class="${o.k === k ? 'on' : ''}"><span>${a.n}</span><b>${valor(c, k)}</b></${T}>`).join('')}</div></div></div>`;
 }
 function miniHTML(id, o = {}) {
   const c = CARTA[id];
@@ -312,7 +329,7 @@ function depois() {
       setTimeout(() => { if (G && G.n >= n && G.fase === 'escolha' && !G.jogadas[j.id]) { const [c, k] = botJoga(G, j); jogar(G, j.id, c, k); depois(); } }, 700 + Math.random() * 1100);
     });
   }
-  if (G.fase === 'revela') { clearTimeout(timer); const n = G.n; timer = setTimeout(() => { if (G && G.n === n) { proxima(G); depois(); } }, 5200); }
+  if (G.fase === 'revela') { clearTimeout(timer); const n = G.n; timer = setTimeout(() => { if (G && G.n === n) { proxima(G); depois(); } }, 6500); }
   NET.transmitir();
   V = visao(G, ME); render();
 }
@@ -380,7 +397,7 @@ const NET = {
 };
 function renderSala() {
   $('s-codigo').textContent = NET.code;
-  $('s-dica').textContent = HOST ? 'Passe esse código pros amigos. Eles tocam em "Jogar com amigos" e digitam.' : 'Esperando quem criou a sala começar.';
+  $('s-dica').textContent = HOST ? 'Passe esse código pro seu amigo. Ele toca em "Jogar com amigos" e digitam.' : 'Esperando quem criou a sala começar.';
   $('s-jogadores').innerHTML = NET.sala.map(j => `<span class="chip">${esc(j.nome)}</span>`).join('');
   $('s-host').hidden = !HOST;
   if (HOST) { $('b-comecar').disabled = NET.sala.length < 2; $('b-addbot').disabled = NET.sala.length >= MAXJ; }
@@ -417,10 +434,14 @@ function render() {
     const motivo = R.motivo === 'ST' ? ' A Super Trunfo leva!' : R.motivo === 'A' ? ' A carta A derrubou a Super Trunfo!' : '';
     $('msg').textContent = (ganhei ? (R.venc.length > 1 ? 'Empate, você pontua!' : 'Você ganhou a rodada!') : 'Rodada de ' + R.venc.map(id => V.jogadores.find(j => j.id === id).nome).join(' e ')) + motivo;
     $('msg').classList.remove('pulse'); void $('msg').offsetWidth; if (ganhei) { $('msg').classList.add('pulse'); navigator.vibrate?.(60); }
-    area.innerHTML = `<p class="info">${ATRIB[k].n}${ATRIB[k].maior ? '' : ' (menor vence)'}</p><div class="rev">` +
-      V.jogadores.map(j => { const c = CARTA[V.jogadas[j.id]]; return `<div class="rv ${R.venc.includes(j.id) ? 'w' : ''}">${foto(c)}</div><div class="t">${c.nome}<small>${esc(j.id === ME ? 'Você' : j.nome)}${c.st ? ' · Super Trunfo' : ''}</small></div><div class="val">${valor(c, k)}</div></div>`; }).join('') +
+    const ord = [...V.jogadores].sort((a, b) => (b.id === ME) - (a.id === ME));
+    area.innerHTML = `<p class="info">${ATRIB[k].n}${ATRIB[k].maior ? '' : ' (menor vence)'}</p><div class="duelo">` +
+      ord.map(j => `<div class="lado"><div class="quem">${esc(j.id === ME ? 'Você' : j.nome)}</div>${cartaHTML(V.jogadas[j.id], { foco: k })}</div>`).join('') +
       `</div>${HOST ? '<button class="btn sec" id="b-prox">Próxima rodada ›</button>' : '<p class="aviso">A próxima rodada começa sozinha.</p>'}`;
     if (HOST) $('b-prox').onclick = pularRevela;
+    const cards = area.querySelectorAll('.duelo .card');
+    ord.forEach((j, i) => { if (R.venc.includes(j.id) && R.venc.length < ord.length) cards[i].classList.add('venceu'); });
+    requestAnimationFrame(() => requestAnimationFrame(() => cards.forEach(c => c.classList.add('foc'))));
     deck(false);
   }
 }
