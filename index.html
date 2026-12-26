@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trunfo Turbo</title>
+<meta name="theme-color" content="#0d0d10">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800;900&display=swap">
+<style>
+:root{--bg:#0d0d10;--pn:#1b1b21;--pn2:#26262e;--tx:#f4f1ea;--mt:#a9a9b3;--ac:#ff6a1a;--ok:#2fbf71;--gold:#f5c400}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%}
+body{background:radial-gradient(120% 60% at 50% 0,#22222b,var(--bg));color:var(--tx);font:500 17px/1.3 "Saira Condensed","Arial Narrow",sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:10px;min-height:46px}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid #444;background:#111;color:#fff;width:100%}
+.tela{display:none;max-width:540px;margin:0 auto;padding:14px 14px 120px;min-height:100%}
+.tela.on{display:block}
+h1{font-size:44px;font-weight:900;line-height:.95;letter-spacing:.02em;text-align:center;margin:16px 0 4px}
+h1 span{color:var(--ac)}
+h2{font-size:26px;font-weight:900;margin:6px 0 10px}
+.sub{text-align:center;color:var(--mt);margin-bottom:20px}
+.btn{display:block;width:100%;background:var(--pn2);font-weight:800;font-size:20px;margin:10px 0;padding:10px}
+.btn.pri{background:linear-gradient(90deg,#ff3d1a,#ff8a1c);color:#111}
+.btn.sec{background:transparent;border:2px solid #444}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.voltar{background:none;color:var(--mt);min-height:36px;padding:0 4px;font-weight:700}
+.chip{display:inline-block;background:var(--pn2);border-radius:999px;padding:2px 12px;margin:3px;font-weight:700}
+.aviso{color:var(--mt);font-size:15px;text-align:center;margin:8px 0}
+
+/* carta */
+.card{--c:#ff6a1a;--p:#b3121b;width:100%;max-width:360px;margin:0 auto;border-radius:16px;background:linear-gradient(160deg,#25252b,#121216);padding:7px;box-shadow:0 0 0 2px var(--c),0 10px 28px #000a;position:relative}
+.card.vilao{--c:#8f8fa3}.card.st{--c:#f5c400}
+.card .top{display:flex;align-items:center;justify-content:space-between;padding:1px 5px 6px}
+.code{background:var(--c);color:#111;font-weight:900;font-size:17px;padding:0 8px;border-radius:5px}
+.brand{font-weight:900;letter-spacing:.05em;font-size:14px;color:#bbb}
+.photo{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:3/2;background:linear-gradient(135deg,#333,#111)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.who{position:absolute;left:7px;bottom:7px;width:46px;height:46px;border-radius:50%;background:var(--p);border:3px solid #fff;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;box-shadow:0 2px 8px #000c}
+.film{position:absolute;right:0;bottom:9px;background:#000d;border-left:4px solid var(--c);padding:2px 8px;font-weight:800;font-size:12.5px;line-height:1.05;text-transform:uppercase;text-align:right}
+.film small{display:block;font-weight:600;color:#ccc}
+.stt{position:absolute;top:7px;right:7px;background:linear-gradient(90deg,#f5c400,#ff7a00);color:#111;font-weight:900;font-size:12.5px;padding:1px 8px;border-radius:5px}
+.card h3{font-size:23px;font-weight:900;line-height:1;margin:8px 5px 1px}
+.owner{margin:0 5px 7px;color:#cfcfd4;font-size:15px}.owner b{color:#fff}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rows>*{background:#2d2d34;border-radius:7px;padding:3px 9px;text-align:left;min-height:48px;line-height:1.15}
+.rows span{display:block;font-size:13px;color:#aaa}.rows b{font-size:19px;font-weight:800}
+.rows button:enabled:hover{background:#3a3a44}
+.rows .on{background:var(--c);color:#111}.rows .on span{color:#222}
+.card.ganhou{box-shadow:0 0 0 3px var(--ok),0 0 28px #2fbf7188}
+/* mini */
+.mini{width:118px;flex:none;border-radius:10px;background:#1d1d23;box-shadow:0 0 0 2px var(--c);padding:4px;position:relative;text-align:left;min-height:0}
+.mini .photo{border-radius:7px}
+.mini .nm{font-size:13.5px;font-weight:800;line-height:1.05;margin-top:4px;height:29px;overflow:hidden}
+.mini .cd{position:absolute;left:7px;top:7px;background:var(--c);color:#111;font-weight:900;font-size:12px;padding:0 5px;border-radius:4px}
+.mini.sel{box-shadow:0 0 0 3px #fff,0 0 16px #fff6}
+.mini .ok{position:absolute;right:6px;top:6px;background:var(--ok);color:#111;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:900;font-size:14px}
+.mini.lock{box-shadow:0 0 0 2px #333;opacity:.55}
+.mini.lock .photo{display:grid;place-items:center;font-size:34px;font-weight:900;color:#555}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.grade .mini{width:auto}
+
+/* mesa */
+.placar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+.pl{background:var(--pn);border-radius:10px;padding:3px 10px;font-weight:800;display:flex;gap:8px;align-items:center;border:2px solid transparent}
+.pl.vez{border-color:var(--ac)}.pl b{color:var(--gold);font-size:20px}
+.pl .pr{color:var(--ok);font-size:14px}
+.info{text-align:center;color:var(--mt);font-weight:700;margin:2px 0 8px}
+#msg{text-align:center;font-weight:900;font-size:22px;line-height:1.15;margin:4px 0 10px;min-height:26px}
+.rev{display:grid;gap:6px;margin:8px 0}
+.rv{display:flex;gap:9px;align-items:center;background:var(--pn);border-radius:10px;padding:5px;border:2px solid transparent}
+.rv.w{border-color:var(--ok);background:#173325}
+.rv .photo{width:84px;flex:none;border-radius:6px}
+.rv .t{flex:1;line-height:1.1}.rv .t small{color:var(--mt);display:block;font-size:14px}
+.rv .val{font-weight:900;font-size:21px;text-align:right}
+#jogar{margin-top:10px}
+/* deck */
+#deck{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#121217f2;border-top:2px solid #333;transform:translateY(calc(100% - 56px));transition:transform .28s ease;padding-bottom:env(safe-area-inset-bottom)}
+#deck.on{transform:none}
+#deck .bar{width:100%;max-width:540px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;background:none;font-weight:900;font-size:18px}
+#deck .seta{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ac);color:#111;font-size:18px;transition:transform .28s}
+#deck.on .seta{transform:rotate(180deg)}
+#deck .lista{display:flex;gap:10px;overflow-x:auto;padding:4px 14px 16px;max-width:540px;margin:0 auto;scroll-snap-type:x mandatory}
+#deck .lista>*{scroll-snap-align:start}
+/* pacote */
+.pacote{perspective:900px;width:min(86vw,340px);margin:16px auto;cursor:pointer}
+.pacote .in{position:relative;transition:transform .7s;transform-style:preserve-3d}
+.pacote.aberto .in{transform:rotateY(180deg)}
+.pacote .fr,.pacote .vs{backface-visibility:hidden}
+.pacote .vs{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;text-align:center;font-weight:900;font-size:30px;line-height:1;background:repeating-linear-gradient(120deg,#ff3d1a 0 22px,#d82e10 22px 44px);box-shadow:0 0 0 3px var(--gold),0 12px 30px #000a}
+.pacote .vs small{display:block;font-size:17px;margin-top:8px}
+.pacote .fr{transform:rotateY(180deg)}
+dialog{border:0;border-radius:16px;background:var(--pn);color:var(--tx);width:min(560px,calc(100vw - 20px));max-height:90vh;padding:16px;margin:auto}
+dialog::backdrop{background:#000c}
+dialog li{margin:0 0 6px 20px}
+.codigo{font-size:54px;font-weight:900;letter-spacing:.18em;text-align:center;color:var(--gold)}
+@keyframes pulse{50%{transform:scale(1.04)}}.pulse{animation:pulse .6s 2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+
+<section class="tela on" id="t-inicio">
+  <h1>TRUNFO<br><span>TURBO</span></h1>
+  <p class="sub">Os carros de Velozes e Furiosos</p>
+  <p class="aviso" id="ola"></p>
+  <button class="btn pri" data-ir="cpu">Jogar contra o computador</button>
+  <button class="btn" data-ir="amigos">Jogar com amigos</button>
+  <div class="row"><button class="btn sec" data-ir="time">Meu time</button><button class="btn sec" data-ir="garagem" id="b-garagem">Garagem</button></div>
+  <button class="btn sec" id="b-regras">Como jogar</button>
+</section>
+
+<section class="tela" id="t-cpu">
+  <button class="voltar" data-ir="inicio">‹ Voltar</button>
+  <h2>Contra o computador</h2>
+  <p class="aviso">Quantos rivais?</p>
+  <div class="row"><button class="btn" data-bots="1">1</button><button class="btn" data-bots="2">2</button><button class="btn" data-bots="3">3</button></div>
+</section>
+
+<section class="tela" id="t-amigos">
+  <button class="voltar" data-ir="inicio">‹ Voltar</button>
+  <h2>Jogar com amigos</h2>
+  <p class="aviso">Até 4 pessoas, cada uma no seu celular.</p>
+  <button class="btn pri" id="b-criar">Criar sala</button>
+  <p class="aviso">ou entre com o código que seu amigo passar:</p>
+  <div class="row"><input id="i-codigo" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" style="text-transform:uppercase;text-align:center;font-size:24px;font-weight:900;letter-spacing:.2em"><button class="btn" id="b-entrar" style="margin:0;flex:0 0 120px">Entrar</button></div>
+  <p class="aviso" id="net-msg"></p>
+</section>
+
+<section class="tela" id="t-sala">
+  <button class="voltar" id="b-sair-sala">‹ Sair da sala</button>
+  <h2>Sala</h2>
+  <p class="aviso">Código da sala:</p>
+  <div class="codigo" id="s-codigo"></div>
+  <p class="aviso" id="s-dica"></p>
+  <div id="s-jogadores" style="text-align:center;margin:12px 0"></div>
+  <div id="s-host">
+    <button class="btn sec" id="b-addbot">+ Colocar o computador</button>
+    <button class="btn pri" id="b-comecar">Começar partida</button>
+  </div>
+  <p class="aviso" id="s-msg"></p>
+</section>
+
+<section class="tela" id="t-mesa">
+  <div class="placar" id="placar"></div>
+  <p class="info" id="info"></p>
+  <p id="msg" aria-live="polite"></p>
+  <div id="area"></div>
+</section>
+
+<section class="tela" id="t-fim">
+  <h2 id="f-tit" style="text-align:center"></h2>
+  <div id="f-rank" style="text-align:center"></div>
+  <div id="f-pacote"></div>
+  <button class="btn pri" id="b-denovo">Jogar de novo</button>
+  <button class="btn sec" data-ir="inicio">Início</button>
+</section>
+
+<section class="tela" id="t-time">
+  <button class="voltar" data-ir="inicio">‹ Voltar</button>
+  <h2>Meu time</h2>
+  <p class="aviso" id="tm-cont"></p>
+  <div class="grade" id="tm-grade"></div>
+  <button class="btn pri" id="b-salvar-time" style="position:sticky;bottom:12px">Salvar time</button>
+</section>
+
+<section class="tela" id="t-garagem">
+  <button class="voltar" data-ir="inicio">‹ Voltar</button>
+  <h2>Garagem</h2>
+  <p class="aviso" id="g-cont"></p>
+  <div class="grade" id="g-grade"></div>
+</section>
+
+<div id="deck" hidden><button class="bar" id="deck-bar"><span class="seta">▲</span><span id="deck-tit">Seu deck</span></button><div class="lista" id="deck-lista"></div></div>
+
+<dialog id="d-nome"><h2>Qual é o seu nome?</h2><p class="aviso" style="text-align:left">Aparece pros seus amigos na partida.</p><input id="i-nome" maxlength="14"><button class="btn pri" id="b-nome">Começar</button></dialog>
+<dialog id="d-carta"><div id="dc-in"></div><button class="btn sec" onclick="this.closest('dialog').close()">Fechar</button></dialog>
+<dialog id="d-regras"><h2>Como jogar</h2><ul>
+<li>Você começa com 8 cartas e monta um time de 8 em "Meu time".</li>
+<li>A partida tem 8 rodadas. Em cada rodada, todo mundo escolhe uma carta do deck (a barrinha embaixo). O jogo já sugere uma, mas você pode trocar.</li>
+<li>A cada rodada, um jogador escolhe o atributo, em roda. Quem escolhe toca no atributo da própria carta.</li>
+<li>Vence a rodada a melhor carta naquele atributo. No 0 a 100 e no peso, ganha o menor número.</li>
+<li>A Super Trunfo (Charger do Dom) vence todas, menos as cartas de letra A.</li>
+<li>Cada carta só vale uma vez por partida. Quem vencer mais rodadas ganha a partida e um pacote com uma carta nova.</li>
+<li>O sinal ≈ marca número estimado.</li></ul>
+<p class="aviso" style="text-align:left">Fotos geradas por IA, sem rosto de ator e sem logo oficial. Jogo de fã, sem ligação com o estúdio.</p>
+<button class="btn sec" onclick="this.closest('dialog').close()">Fechar</button></dialog>
+
+<script src="cartas.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = 'trunfo-turbo-vf-1', TOTAL = 8, MAXJ = 4;
+const fmt = (v, d) => v.toLocaleString('pt-BR', d);
+
+/* ---------- perfil ---------- */
+let P;
+function salvar() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} }
+function carregar() {
+  try { P = JSON.parse(localStorage.getItem(KEY)); } catch { P = null; }
+  const okId = id => !!CARTA[id];
+  if (!P || !Array.isArray(P.colecao)) P = null;
+  else { P.colecao = P.colecao.filter(okId); P.time = (P.time || []).filter(id => P.colecao.includes(id)); }
+  if (!P || P.colecao.length < 8) {
+    const ids = embaralha(CARTAS.map(c => c.id)).slice(0, 8);
+    P = { nome: P?.nome || '', colecao: ids, time: [...ids], vitorias: 0, partidas: 0 };
+  }
+  if (P.time.length !== 8) P.time = P.colecao.slice(0, 8);
+  salvar();
+}
+function embaralha(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- carta ---------- */
+function valor(c, k) {
+  const v = c.a[k], e = c.e.includes(String(k)) ? '≈ ' : '';
+  if (k === 5) return e + (v >= 1000 ? 'US$ ' + fmt(v / 1000, { maximumFractionDigits: 1 }) + ' mi' : 'US$ ' + v + ' mil');
+  return e + (k === 1 || k === 3 ? fmt(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : fmt(v)) + ' ' + ATRIB[k].u;
+}
+const foto = c => `<div class="photo"><img src="img/${c.id}.webp" alt="${c.nome}" loading="lazy" onerror="this.remove()">`;
+function cartaHTML(id, o = {}) {
+  const c = CARTA[id], d = DONOS[c.dono], f = F[c.filme];
+  const cls = ['card', c.v && 'vilao', c.st && 'st', o.ganhou && 'ganhou'].filter(Boolean).join(' ');
+  const T = o.escolher ? 'button' : 'div';
+  return `<div class="${cls}" style="--p:${d[2]}">
+  <div class="top"><span class="code">${c.cod}</span><span class="brand">TRUNFO TURBO${c.v ? ' · VILÃO' : ''}</span></div>
+  ${foto(c)}${c.st ? '<span class="stt">SUPER TRUNFO</span>' : ''}<span class="who">${d[1]}</span><span class="film">${f[0]}<small>${f[1]}</small></span></div>
+  <h3>${c.nome}</h3><p class="owner">Dono: <b>${d[0]}</b></p>
+  <div class="rows">${ATRIB.map((a, k) => `<${T} ${o.escolher ? `data-k="${k}"` : ''} class="${o.k === k ? 'on' : ''}"><span>${a.n}</span><b>${valor(c, k)}</b></${T}>`).join('')}</div></div>`;
+}
+function miniHTML(id, o = {}) {
+  const c = CARTA[id];
+  if (o.lock) return `<div class="mini lock"><div class="photo">?</div><span class="cd" style="background:#333;color:#999">${c.cod}</span><div class="nm">???</div></div>`;
+  return `<button class="mini ${o.sel ? 'sel' : ''} ${c.v ? 'vilao' : ''}" data-id="${id}" style="--c:${c.st ? '#f5c400' : c.v ? '#8f8fa3' : '#ff6a1a'}">${foto(c)}</div><span class="cd">${c.cod}</span>${o.ok ? '<span class="ok">✓</span>' : ''}<div class="nm">${c.nome}</div></button>`;
+}
+
+/* ---------- motor da partida ---------- */
+function novoJogo(jogs) {
+  return { jogadores: jogs.map(j => ({ ...j, pontos: 0 })), rodada: 1, total: TOTAL, escolhe: Math.floor(Math.random() * jogs.length),
+    fase: 'escolha', jogadas: {}, atributo: null, resultado: null, n: 0, id: Math.random().toString(36).slice(2) };
+}
+const quemEscolhe = G => G.jogadores[G.escolhe].id;
+function jogar(G, pid, carta, atr) {
+  if (G.fase !== 'escolha' || G.jogadas[pid]) return false;
+  const j = G.jogadores.find(x => x.id === pid);
+  if (!j || !j.mao.includes(carta)) return false;
+  if (quemEscolhe(G) === pid) { if (!(atr >= 0 && atr < 6)) return false; G.atributo = atr; }
+  G.jogadas[pid] = carta; G.n++;
+  if (G.jogadores.every(x => G.jogadas[x.id])) resolver(G);
+  return true;
+}
+function resolver(G) {
+  const k = G.atributo, ent = G.jogadores.map(j => [j.id, CARTA[G.jogadas[j.id]]]);
+  let cand = ent, motivo = '';
+  if (ent.some(e => e[1].st)) {
+    const As = ent.filter(e => e[1].grupoA);
+    if (As.length) { cand = As; motivo = 'A'; } else { cand = ent.filter(e => e[1].st); motivo = 'ST'; }
+  }
+  if (motivo !== 'ST') {
+    const vals = cand.map(e => e[1].a[k]), best = ATRIB[k].maior ? Math.max(...vals) : Math.min(...vals);
+    cand = cand.filter(e => e[1].a[k] === best);
+  }
+  const venc = cand.map(e => e[0]);
+  venc.forEach(id => G.jogadores.find(j => j.id === id).pontos++);
+  G.resultado = { venc, motivo }; G.fase = 'revela'; G.n++;
+}
+function proxima(G) {
+  if (G.fase !== 'revela') return;
+  G.jogadores.forEach(j => { j.mao = j.mao.filter(c => c !== G.jogadas[j.id]); });
+  G.n++;
+  if (G.rodada >= G.total) { G.fase = 'fim'; return; }
+  G.rodada++; G.escolhe = (G.escolhe + 1) % G.jogadores.length;
+  G.jogadas = {}; G.atributo = null; G.resultado = null; G.fase = 'escolha';
+}
+const rankC = (c, k) => CARTAS.filter(o => o !== c && (ATRIB[k].maior ? c.a[k] > o.a[k] : c.a[k] < o.a[k])).length / (CARTAS.length - 1);
+const media = c => ATRIB.reduce((s, _, k) => s + rankC(c, k), 0) / 6 + (c.st ? .3 : 0);
+function melhorAtributo(mao) {
+  let best = null;
+  for (const id of mao) { const c = CARTA[id]; for (let k = 0; k < 6; k++) { const r = c.st ? 1.05 : rankC(c, k); if (!best || r > best.r) best = { id, k, r }; } }
+  return best;
+}
+function sugestao(G, pid, mao) {
+  if (quemEscolhe(G) === pid) { const b = melhorAtributo(mao); return { id: b.id, k: b.k }; }
+  return { id: [...mao].sort((a, b) => media(CARTA[b]) - media(CARTA[a]))[0], k: null };
+}
+function botJoga(G, j) {
+  if (quemEscolhe(G) === j.id) { const b = melhorAtributo(j.mao); return [b.id, b.k]; }
+  const ord = [...j.mao].sort((a, b) => media(CARTA[b]) - media(CARTA[a]));
+  return [ord[Math.floor(Math.random() * Math.min(3, ord.length))], null];
+}
+function visao(G, pid) {
+  const v = JSON.parse(JSON.stringify(G));
+  v.jogadores.forEach(j => { if (j.id !== pid) j.mao = j.mao.length; });
+  if (G.fase === 'escolha') { for (const id in v.jogadas) if (id !== pid) v.jogadas[id] = '?'; if (quemEscolhe(G) !== pid) v.atributo = null; }
+  return v;
+}
+
+/* ---------- controle (dono da mesa) ---------- */
+let G = null, V = null, ME = 'eu', HOST = false, timer = null;
+const NOMES_BOT = ['Computador', 'Turbo', 'Nitro'];
+function iniciarLocal(nb) {
+  HOST = true; ME = 'eu'; NET.fechar();
+  const js = [{ id: 'eu', nome: P.nome || 'Você', mao: [...P.time], bot: false }];
+  for (let i = 0; i < nb; i++) js.push({ id: 'bot' + i, nome: NOMES_BOT[i], mao: embaralha(CARTAS.map(c => c.id)).slice(0, 8), bot: true });
+  G = novoJogo(js); depois();
+}
+function depois() {
+  if (!G) return;
+  if (G.fase === 'escolha') {
+    G.jogadores.filter(j => j.bot && !G.jogadas[j.id]).forEach(j => {
+      const n = G.n;
+      setTimeout(() => { if (G && G.n >= n && G.fase === 'escolha' && !G.jogadas[j.id]) { const [c, k] = botJoga(G, j); jogar(G, j.id, c, k); depois(); } }, 700 + Math.random() * 1100);
+    });
+  }
+  if (G.fase === 'revela') { clearTimeout(timer); const n = G.n; timer = setTimeout(() => { if (G && G.n === n) { proxima(G); depois(); } }, 5200); }
+  NET.transmitir();
+  V = visao(G, ME); render();
+}
+function minhaJogada(carta, atr) {
+  if (HOST) { if (jogar(G, ME, carta, atr)) depois(); }
+  else NET.enviar({ t: 'jogar', carta, atr });
+}
+function pularRevela() { if (HOST && G && G.fase === 'revela') { clearTimeout(timer); proxima(G); depois(); } }
+
+/* ---------- rede (PeerJS) ---------- */
+const NET = {
+  peer: null, conns: {}, code: null, sala: [], host: null,
+  fechar() { try { this.peer && this.peer.destroy(); } catch {} this.peer = null; this.conns = {}; this.host = null; this.sala = []; },
+  criar() {
+    this.fechar(); HOST = true; ME = 'h'; G = null;
+    const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; this.code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
+    this.sala = [{ id: 'h', nome: P.nome || 'Você', mao: [...P.time], bot: false }];
+    $('net-msg').textContent = 'Criando sala...';
+    this.peer = new Peer('trunfoturbo-' + this.code.toLowerCase());
+    this.peer.on('open', () => { ir('sala'); renderSala(); });
+    this.peer.on('connection', conn => {
+      conn.on('data', d => this.doHost(conn, d));
+      conn.on('close', () => this.saiu(conn.peer));
+    });
+    this.peer.on('error', e => { $('net-msg').textContent = e.type === 'unavailable-id' ? 'Tente de novo.' : 'Sem conexão com a internet da sala. Confira a internet e tente de novo.'; });
+  },
+  doHost(conn, d) {
+    if (d.t === 'entrar') {
+      if (G && G.fase !== 'fim') return conn.send({ t: 'erro', m: 'A partida já começou.' });
+      if (this.sala.length >= MAXJ) return conn.send({ t: 'erro', m: 'A sala está cheia.' });
+      if (!Array.isArray(d.time) || d.time.length !== 8 || !d.time.every(id => CARTA[id])) return conn.send({ t: 'erro', m: 'Time inválido.' });
+      this.conns[conn.peer] = conn;
+      this.sala = this.sala.filter(j => j.id !== conn.peer);
+      this.sala.push({ id: conn.peer, nome: String(d.nome || 'Amigo').slice(0, 14), mao: d.time, bot: false });
+      this.salaMudou();
+    } else if (d.t === 'jogar' && G) { if (jogar(G, conn.peer, d.carta, d.atr)) depois(); }
+  },
+  saiu(id) {
+    delete this.conns[id];
+    if (G && G.fase !== 'fim') { const j = G.jogadores.find(x => x.id === id); if (j) { j.bot = true; j.nome += ' (PC)'; depois(); } }
+    else { this.sala = this.sala.filter(j => j.id !== id); this.salaMudou(); }
+  },
+  salaMudou() { for (const id in this.conns) this.conns[id].send({ t: 'sala', code: this.code, jogadores: this.sala.map(j => j.nome) }); renderSala(); },
+  transmitir() { if (!HOST || !this.peer) return; for (const id in this.conns) try { this.conns[id].send({ t: 'estado', G: visao(G, id) }); } catch {} },
+  entrar(code) {
+    this.fechar(); HOST = false; G = null; V = null;
+    code = code.toUpperCase().trim(); if (code.length !== 4) { $('net-msg').textContent = 'O código tem 4 letras.'; return; }
+    this.code = code; $('net-msg').textContent = 'Entrando...';
+    this.peer = new Peer();
+    this.peer.on('open', id => {
+      ME = id;
+      const conn = this.peer.connect('trunfoturbo-' + code.toLowerCase(), { reliable: true });
+      this.host = conn;
+      conn.on('open', () => conn.send({ t: 'entrar', nome: P.nome || 'Amigo', time: P.time }));
+      conn.on('data', d => {
+        if (d.t === 'erro') { $('net-msg').textContent = d.m; ir('amigos'); }
+        else if (d.t === 'sala') { this.sala = d.jogadores.map(nome => ({ nome })); if (!V || V.fase === 'fim') { ir('sala'); renderSala(); } }
+        else if (d.t === 'estado') { V = d.G; render(); }
+      });
+      conn.on('close', () => { if (!V || V.fase !== 'fim') { $('net-msg').textContent = 'A sala foi fechada.'; ir('amigos'); } });
+    });
+    this.peer.on('error', e => { $('net-msg').textContent = e.type === 'peer-unavailable' ? 'Não achei essa sala. Confira o código.' : 'Sem conexão. Confira a internet e tente de novo.'; });
+  },
+  enviar(m) { try { this.host && this.host.send(m); } catch {} },
+};
+function renderSala() {
+  $('s-codigo').textContent = NET.code;
+  $('s-dica').textContent = HOST ? 'Passe esse código pros amigos. Eles tocam em "Jogar com amigos" e digitam.' : 'Esperando quem criou a sala começar.';
+  $('s-jogadores').innerHTML = NET.sala.map(j => `<span class="chip">${esc(j.nome)}</span>`).join('');
+  $('s-host').hidden = !HOST;
+  if (HOST) { $('b-comecar').disabled = NET.sala.length < 2; $('b-addbot').disabled = NET.sala.length >= MAXJ; }
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- tela da mesa ---------- */
+let sel = null, selK = null, ultimaRodada = null, contada = null;
+function render() {
+  if (!V) return;
+  if (V.fase === 'fim') return fim();
+  ir('mesa');
+  const eu = V.jogadores.find(j => j.id === ME), escolho = quemEscolhe(V) === ME, jaJoguei = !!V.jogadas[ME];
+  if (ultimaRodada !== V.rodada) { ultimaRodada = V.rodada; const s = sugestao(V, ME, eu.mao); sel = s.id; selK = s.k; }
+  if (!eu.mao.includes(sel)) sel = eu.mao[0];
+  $('placar').innerHTML = V.jogadores.map((j, i) => `<div class="pl ${i === V.escolhe ? 'vez' : ''}">${esc(j.id === ME ? 'Você' : j.nome)} <b>${j.pontos}</b>${V.fase === 'escolha' && V.jogadas[j.id] ? '<span class="pr">✓</span>' : ''}</div>`).join('');
+  $('info').textContent = `Rodada ${V.rodada} de ${V.total} · ${escolho ? 'Você escolhe' : V.jogadores[V.escolhe].nome + ' escolhe'} o atributo`;
+  const area = $('area');
+  if (V.fase === 'escolha') {
+    if (jaJoguei) {
+      $('msg').textContent = 'Esperando os outros...';
+      area.innerHTML = cartaHTML(V.jogadas[ME], { k: V.atributo ?? undefined });
+      deck(false);
+    } else {
+      $('msg').textContent = escolho ? 'Sua vez: escolha a carta e toque no atributo' : 'Escolha sua carta (o atributo é segredo de quem escolhe)';
+      area.innerHTML = cartaHTML(sel, { escolher: escolho, k: escolho ? selK : undefined }) +
+        `<button class="btn pri" id="jogar" ${escolho && selK == null ? 'disabled' : ''}>Jogar esta carta</button>`;
+      if (escolho) area.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { selK = +b.dataset.k; render(); });
+      $('jogar').onclick = () => { minhaJogada(sel, escolho ? selK : null); };
+      deck(true, eu.mao);
+    }
+  } else if (V.fase === 'revela') {
+    const k = V.atributo, R = V.resultado, ganhei = R.venc.includes(ME);
+    const motivo = R.motivo === 'ST' ? ' A Super Trunfo leva!' : R.motivo === 'A' ? ' A carta A derrubou a Super Trunfo!' : '';
+    $('msg').textContent = (ganhei ? (R.venc.length > 1 ? 'Empate, você pontua!' : 'Você ganhou a rodada!') : 'Rodada de ' + R.venc.map(id => V.jogadores.find(j => j.id === id).nome).join(' e ')) + motivo;
+    $('msg').classList.remove('pulse'); void $('msg').offsetWidth; if (ganhei) { $('msg').classList.add('pulse'); navigator.vibrate?.(60); }
+    area.innerHTML = `<p class="info">${ATRIB[k].n}${ATRIB[k].maior ? '' : ' (menor vence)'}</p><div class="rev">` +
+      V.jogadores.map(j => { const c = CARTA[V.jogadas[j.id]]; return `<div class="rv ${R.venc.includes(j.id) ? 'w' : ''}">${foto(c)}</div><div class="t">${c.nome}<small>${esc(j.id === ME ? 'Você' : j.nome)}${c.st ? ' · Super Trunfo' : ''}</small></div><div class="val">${valor(c, k)}</div></div>`; }).join('') +
+      `</div>${HOST ? '<button class="btn sec" id="b-prox">Próxima rodada ›</button>' : '<p class="aviso">A próxima rodada começa sozinha.</p>'}`;
+    if (HOST) $('b-prox').onclick = pularRevela;
+    deck(false);
+  }
+}
+function deck(mostrar, mao) {
+  const d = $('deck'); d.hidden = !mostrar; if (!mostrar) { d.classList.remove('on'); return; }
+  $('deck-tit').textContent = `Seu deck (${mao.length} ${mao.length === 1 ? 'carta' : 'cartas'})`;
+  $('deck-lista').innerHTML = mao.map(id => miniHTML(id, { sel: id === sel })).join('');
+  $('deck-lista').querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+    sel = b.dataset.id; if (quemEscolhe(V) === ME) selK = null; d.classList.remove('on'); render();
+  });
+}
+$('deck-bar').onclick = () => $('deck').classList.toggle('on');
+
+/* ---------- fim e pacote ---------- */
+function fim() {
+  ir('fim'); deck(false);
+  const rank = [...V.jogadores].sort((a, b) => b.pontos - a.pontos), top = rank[0].pontos, topo = rank.filter(j => j.pontos === top);
+  const venci = topo.length === 1 && topo[0].id === ME;
+  $('f-tit').textContent = venci ? 'Você venceu a partida!' : topo.length > 1 && topo.some(j => j.id === ME) ? 'Empate no topo!' : `${topo.map(j => j.nome).join(' e ')} venceu`;
+  $('f-rank').innerHTML = rank.map((j, i) => `<span class="chip">${i + 1}º ${esc(j.id === ME ? 'Você' : j.nome)} · ${j.pontos}</span>`).join('');
+  const chave = V.id;
+  if (contada !== chave) {
+    contada = chave; P.partidas++;
+    if (venci) { P.vitorias++; const falta = CARTAS.filter(c => !P.colecao.includes(c.id)); P.ultimoPacote = falta.length ? falta[Math.floor(Math.random() * falta.length)].id : null; if (P.ultimoPacote) P.colecao.push(P.ultimoPacote); }
+    else P.ultimoPacote = undefined;
+    salvar();
+  }
+  const fp = $('f-pacote');
+  if (!venci) fp.innerHTML = `<p class="aviso">${topo.length > 1 ? 'Empate no topo não dá pacote.' : 'Ganhe uma partida pra receber um pacote.'}</p>`;
+  else if (!P.ultimoPacote) fp.innerHTML = '<p class="aviso">Sua coleção está completa: você tem as 40 cartas!</p>';
+  else {
+    fp.innerHTML = `<p class="aviso">Você ganhou um pacote! Toque pra abrir.</p><div class="pacote" id="pac"><div class="in"><div class="vs">TRUNFO<br>TURBO<small>carta nova</small></div><div class="fr">${cartaHTML(P.ultimoPacote)}</div></div></div><p class="aviso" id="pac-dica" hidden>Ela já está na sua garagem. Vá em "Meu time" pra escalar.</p>`;
+    $('pac').onclick = () => { $('pac').classList.add('aberto'); $('pac-dica').hidden = false; navigator.vibrate?.([40, 60, 40]); };
+  }
+  $('b-denovo').textContent = HOST && NET.peer ? 'Jogar de novo com a sala' : HOST ? 'Jogar de novo' : 'Voltar pra sala';
+}
+$('b-denovo').onclick = () => {
+  if (HOST && NET.peer) { NET.sala = NET.sala.filter(j => j.id === 'h' || j.bot || NET.conns[j.id]); NET.sala.forEach(j => { if (j.id === 'h') j.mao = [...P.time]; }); ir('sala'); NET.salaMudou(); }
+  else if (HOST) iniciarLocal(G.jogadores.length - 1);
+  else { V = null; ir('sala'); renderSala(); }
+};
+
+/* ---------- time e garagem ---------- */
+let escolhaTime = [];
+function telaTime() {
+  if (!escolhaTime.length) escolhaTime = [...P.time];
+  $('tm-cont').textContent = `${escolhaTime.length} de 8 escaladas · ${P.colecao.length} na coleção`;
+  const ord = [...P.colecao].sort((a, b) => CARTAS.indexOf(CARTA[a]) - CARTAS.indexOf(CARTA[b]));
+  $('tm-grade').innerHTML = ord.map(id => miniHTML(id, { ok: escolhaTime.includes(id), sel: escolhaTime.includes(id) })).join('');
+  $('tm-grade').querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+    const id = b.dataset.id;
+    if (escolhaTime.includes(id)) escolhaTime = escolhaTime.filter(x => x !== id); else if (escolhaTime.length < 8) escolhaTime.push(id);
+    telaTime();
+  });
+  $('b-salvar-time').disabled = escolhaTime.length !== 8;
+}
+$('b-salvar-time').onclick = () => { P.time = [...escolhaTime]; salvar(); escolhaTime = []; ir('inicio'); };
+function telaGaragem() {
+  $('g-cont').textContent = `${P.colecao.length} de ${CARTAS.length} cartas · ${P.vitorias} vitórias em ${P.partidas} partidas`;
+  $('g-grade').innerHTML = CARTAS.map(c => miniHTML(c.id, { lock: !P.colecao.includes(c.id) })).join('');
+  $('g-grade').querySelectorAll('[data-id]').forEach(b => b.onclick = () => { $('dc-in').innerHTML = cartaHTML(b.dataset.id); $('d-carta').showModal(); });
+}
+
+/* ---------- navegação ---------- */
+function ir(t) {
+  document.querySelectorAll('.tela').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
+  if (t !== 'mesa') deck(false);
+  if (t === 'time') { escolhaTime = []; telaTime(); }
+  if (t === 'garagem') telaGaragem();
+  if (t === 'inicio') { $('ola').textContent = `Olá, ${P.nome || 'piloto'}! ${P.colecao.length} de ${CARTAS.length} cartas na garagem.`; }
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.ir === 'inicio') { NET.fechar(); G = null; V = null; } ir(b.dataset.ir); });
+document.querySelectorAll('[data-bots]').forEach(b => b.onclick = () => { ultimaRodada = null; iniciarLocal(+b.dataset.bots); });
+$('b-regras').onclick = () => $('d-regras').showModal();
+$('b-criar').onclick = () => { if (!window.Peer) return $('net-msg').textContent = 'Precisa de internet pra jogar com amigos.'; NET.criar(); };
+$('b-entrar').onclick = () => { if (!window.Peer) return $('net-msg').textContent = 'Precisa de internet pra jogar com amigos.'; NET.entrar($('i-codigo').value); };
+$('b-sair-sala').onclick = () => { NET.fechar(); G = null; V = null; ir('amigos'); };
+$('b-addbot').onclick = () => { const n = NET.sala.filter(j => j.bot).length; NET.sala.push({ id: 'bot' + n, nome: NOMES_BOT[n] || 'PC', mao: embaralha(CARTAS.map(c => c.id)).slice(0, 8), bot: true }); NET.salaMudou(); };
+$('b-comecar').onclick = () => { ultimaRodada = null; G = novoJogo(NET.sala.map(j => ({ ...j, mao: [...j.mao] }))); depois(); };
+$('b-nome').onclick = () => { const n = $('i-nome').value.trim(); if (!n) return; P.nome = n.slice(0, 14); salvar(); $('d-nome').close(); ir('inicio'); };
+
+carregar(); ir('inicio');
+if (!P.nome) $('d-nome').showModal();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
