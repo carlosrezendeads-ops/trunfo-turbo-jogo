@@ -37,7 +37,8 @@ h2{font-size:26px;font-weight:900;margin:6px 0 10px}
 .brand{font-weight:900;letter-spacing:.05em;font-size:14px;color:#bbb}
 .photo{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:3/2;background:linear-gradient(135deg,#333,#111)}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.who{position:absolute;left:7px;bottom:7px;width:46px;height:46px;border-radius:50%;background:var(--p);border:3px solid #fff;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;box-shadow:0 2px 8px #000c}
+.who img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.who{overflow:hidden;position:absolute;left:7px;bottom:7px;width:58px;height:58px;border-radius:50%;background:var(--p);border:3px solid var(--p);outline:2px solid #fff;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;box-shadow:0 2px 8px #000c}
 .film{position:absolute;right:0;bottom:9px;background:#000d;border-left:4px solid var(--c);padding:2px 8px;font-weight:800;font-size:12.5px;line-height:1.05;text-transform:uppercase;text-align:right}
 .film small{display:block;font-weight:600;color:#ccc}
 .stt{position:absolute;top:7px;right:7px;background:linear-gradient(90deg,#f5c400,#ff7a00);color:#111;font-weight:900;font-size:12.5px;padding:1px 8px;border-radius:5px}
@@ -182,7 +183,7 @@ dialog li{margin:0 0 6px 20px}
 <li>A Super Trunfo (Charger do Dom) vence todas, menos as cartas de letra A.</li>
 <li>Cada carta só vale uma vez por partida. Quem vencer mais rodadas ganha a partida e um pacote com uma carta nova.</li>
 <li>O sinal ≈ marca número estimado.</li></ul>
-<p class="aviso" style="text-align:left">Fotos geradas por IA, sem rosto de ator e sem logo oficial. Jogo de fã, sem ligação com o estúdio.</p>
+<p class="aviso" style="text-align:left">Fotos dos carros geradas por IA. Jogo de fã, de uso pessoal, sem ligação com o estúdio.</p><p class="aviso" style="text-align:left;font-size:11px">Fotos dos atores: Wikimedia Commons. Vin Diesel: Gage Skidmore (CC BY-SA 3.0); Paul Walker: Andre Luis (CC BY-SA 3.0); Michelle Rodriguez: Michelle_Rodriguez_2010.jpg: Gage Skidmore at https://www.fl (CC BY-SA 2.0); Jordana Brewster: iDominick (CC BY-SA 2.0); Sung Kang: Kevin Paul (CC BY 4.0); Tyrese Gibson: MILLION DOLLAZ WORTH OF GAME (CC BY 3.0); Ludacris: Peter Fitzpatrick (Public domain); Gal Gadot: Gage Skidmore (CC BY-SA 3.0); Dwayne Johnson: Harald Krichel (CC BY-SA 4.0); Lucas Black: Lucas_Black_Get_Low_TIFF09.jpg: Paul Sherwood from Welland &amp; (CC BY 2.0); Jason Statham: MTV International (CC BY 3.0); Rick Yune: Albert Domasin from Los Angeles, united states (CC BY 2.0); Brian Tee: Alex Black (CC BY 3.0); Luke Evans: Colleen Sturtevant (CC BY-SA 4.0); Laz Alonso: Kevin Paul (CC BY 4.0); John Cena: Gage Skidmore (CC BY-SA 3.0); Jason Momoa: Gage Skidmore from Peoria, AZ, United States of America (CC BY-SA 2.0).</p>
 <button class="btn sec" onclick="this.closest('dialog').close()">Fechar</button></dialog>
 
 <script src="cartas.js"></script>
@@ -223,7 +224,7 @@ function cartaHTML(id, o = {}) {
   const T = o.escolher ? 'button' : 'div';
   return `<div class="${cls}" style="--p:${d[2]}">
   <div class="top"><span class="code">${c.cod}</span><span class="brand">TRUNFO TURBO${c.v ? ' · VILÃO' : ''}</span></div>
-  ${foto(c)}${c.st ? '<span class="stt">SUPER TRUNFO</span>' : ''}<span class="who">${d[1]}</span><span class="film">${f[0]}<small>${f[1]}</small></span></div>
+  ${foto(c)}${c.st ? '<span class="stt">SUPER TRUNFO</span>' : ''}<span class="who">${d[1]}<img src="img/rosto-${c.dono}.webp" alt="${d[0]}" onerror="this.remove()"></span><span class="film">${f[0]}<small>${f[1]}</small></span></div>
   <h3>${c.nome}</h3><p class="owner">Dono: <b>${d[0]}</b></p>
   <div class="rows">${ATRIB.map((a, k) => `<${T} ${o.escolher ? `data-k="${k}"` : ''} class="${o.k === k ? 'on' : ''}"><span>${a.n}</span><b>${valor(c, k)}</b></${T}>`).join('')}</div></div>`;
 }
