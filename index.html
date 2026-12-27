@@ -100,6 +100,14 @@ h2{font-size:26px;font-weight:900;margin:6px 0 10px}
 .rv .t{flex:1;line-height:1.1}.rv .t small{color:var(--mt);display:block;font-size:14px}
 .rv .val{font-weight:900;font-size:21px;text-align:right}
 #jogar{margin-top:10px}
+/* online */
+.oj{display:flex;align-items:center;gap:10px;background:var(--pn);border-radius:12px;padding:8px 10px;margin:8px 0;font-weight:800;font-size:19px}
+.oj .dot{width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
+.oj .dot.ocup{background:#e0a100;box-shadow:none}
+.oj .nm{flex:1}.oj small{display:block;color:var(--mt);font-size:13px;font-weight:600}
+.oj button{background:linear-gradient(90deg,#ff3d1a,#ff8a1c);color:#111;font-weight:900;padding:6px 14px;border-radius:10px;min-height:40px}
+.oj button:disabled{background:#333;color:#777}
+.vazio{background:var(--pn);border-radius:12px;padding:16px;text-align:center;color:var(--mt)}
 /* deck */
 #deck{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#121217f2;border-top:2px solid #333;transform:translateY(calc(100% - 56px));transition:transform .28s ease;padding-bottom:env(safe-area-inset-bottom)}
 #deck.on{transform:none}
@@ -129,7 +137,7 @@ dialog li{margin:0 0 6px 20px}
   <p class="sub">Os carros de Velozes e Furiosos</p>
   <p class="aviso" id="ola"></p>
   <button class="btn pri" data-bots="1">Jogar contra o computador</button>
-  <button class="btn" data-ir="amigos">Jogar com amigos</button>
+  <button class="btn" data-ir="amigos" id="b-amigos">Jogar com amigos</button>
   <div class="row"><button class="btn sec" data-ir="time">Meu time</button><button class="btn sec" data-ir="garagem" id="b-garagem">Garagem</button></div>
   <button class="btn sec" id="b-regras">Como jogar</button>
 </section>
@@ -137,18 +145,15 @@ dialog li{margin:0 0 6px 20px}
 <section class="tela" id="t-amigos">
   <button class="voltar" data-ir="inicio">‹ Voltar</button>
   <h2>Jogar com amigos</h2>
-  <p class="aviso">Você contra um amigo, cada um no seu celular.</p>
-  <button class="btn pri" id="b-criar">Criar sala</button>
-  <p class="aviso">ou entre com o código que seu amigo passar:</p>
-  <div class="row"><input id="i-codigo" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" style="text-transform:uppercase;text-align:center;font-size:24px;font-weight:900;letter-spacing:.2em"><button class="btn" id="b-entrar" style="margin:0;flex:0 0 120px">Entrar</button></div>
+  <p class="aviso">Quem está com o jogo aberto aparece aqui. Toque em Convidar.</p>
+  <div id="online"></div>
   <p class="aviso" id="net-msg"></p>
 </section>
 
 <section class="tela" id="t-sala">
   <button class="voltar" id="b-sair-sala">‹ Sair da sala</button>
   <h2>Sala</h2>
-  <p class="aviso">Código da sala:</p>
-  <div class="codigo" id="s-codigo"></div>
+  <div class="codigo" id="s-codigo" hidden></div>
   <p class="aviso" id="s-dica"></p>
   <div id="s-jogadores" style="text-align:center;margin:12px 0"></div>
   <div id="s-host">
@@ -190,6 +195,7 @@ dialog li{margin:0 0 6px 20px}
 
 <div id="deck" hidden><button class="bar" id="deck-bar"><span class="seta">▲</span><span id="deck-tit">Seu deck</span></button><div class="lista" id="deck-lista"></div></div>
 
+<dialog id="d-convite"><h2 id="cv-tit"></h2><p class="aviso" style="text-align:left">Partida de 8 rodadas, com o seu time.</p><div class="row"><button class="btn sec" id="cv-nao">Agora não</button><button class="btn pri" id="cv-sim">Aceitar</button></div></dialog>
 <dialog id="d-nome"><h2>Qual é o seu nome?</h2><p class="aviso" style="text-align:left">Aparece pros seus amigos na partida.</p><input id="i-nome" maxlength="14"><button class="btn pri" id="b-nome">Começar</button></dialog>
 <dialog id="d-carta"><div id="dc-in"></div><button class="btn sec" onclick="this.closest('dialog').close()">Fechar</button></dialog>
 <dialog id="d-regras"><h2>Como jogar</h2><ul>
@@ -343,18 +349,18 @@ function pularRevela() { if (HOST && G && G.fase === 'revela') { clearTimeout(ti
 const NET = {
   peer: null, conns: {}, code: null, sala: [], host: null,
   fechar() { try { this.peer && this.peer.destroy(); } catch {} this.peer = null; this.conns = {}; this.host = null; this.sala = []; },
-  criar() {
+  criar(aoAbrir) {
     this.fechar(); HOST = true; ME = 'h'; G = null;
     const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; this.code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
     this.sala = [{ id: 'h', nome: P.nome || 'Você', mao: [...P.time], bot: false }];
     $('net-msg').textContent = 'Criando sala...';
     this.peer = new Peer('trunfoturbo-' + this.code.toLowerCase());
-    this.peer.on('open', () => { ir('sala'); renderSala(); });
+    this.peer.on('open', () => { ir('sala'); renderSala(); aoAbrir && aoAbrir(); });
     this.peer.on('connection', conn => {
       conn.on('data', d => this.doHost(conn, d));
       conn.on('close', () => this.saiu(conn.peer));
     });
-    this.peer.on('error', e => { $('net-msg').textContent = e.type === 'unavailable-id' ? 'Tente de novo.' : 'Sem conexão com a internet da sala. Confira a internet e tente de novo.'; });
+    this.peer.on('error', e => { ir('amigos'); $('net-msg').textContent = e.type === 'unavailable-id' ? 'Tente de novo.' : 'Sem conexão. Confira a internet e tente de novo.'; });
   },
   doHost(conn, d) {
     if (d.t === 'entrar') {
@@ -365,6 +371,7 @@ const NET = {
       this.sala = this.sala.filter(j => j.id !== conn.peer);
       this.sala.push({ id: conn.peer, nome: String(d.nome || 'Amigo').slice(0, 14), mao: d.time, bot: false });
       this.salaMudou();
+      if (this.sala.length === MAXJ && !G) $('b-comecar').onclick();
     } else if (d.t === 'jogar' && G) { if (jogar(G, conn.peer, d.carta, d.atr)) depois(); }
   },
   saiu(id) {
@@ -385,19 +392,90 @@ const NET = {
       this.host = conn;
       conn.on('open', () => conn.send({ t: 'entrar', nome: P.nome || 'Amigo', time: P.time }));
       conn.on('data', d => {
-        if (d.t === 'erro') { $('net-msg').textContent = d.m; ir('amigos'); }
+        if (d.t === 'erro') { ir('amigos'); $('net-msg').textContent = d.m; }
         else if (d.t === 'sala') { this.sala = d.jogadores.map(nome => ({ nome })); if (!V || V.fase === 'fim') { ir('sala'); renderSala(); } }
         else if (d.t === 'estado') { V = d.G; render(); }
       });
-      conn.on('close', () => { if (!V || V.fase !== 'fim') { $('net-msg').textContent = 'A sala foi fechada.'; ir('amigos'); } });
+      conn.on('close', () => { if (!V || V.fase !== 'fim') { ir('amigos'); $('net-msg').textContent = 'A partida foi fechada.'; } });
     });
-    this.peer.on('error', e => { $('net-msg').textContent = e.type === 'peer-unavailable' ? 'Não achei essa sala. Confira o código.' : 'Sem conexão. Confira a internet e tente de novo.'; });
+    this.peer.on('error', e => { ir('amigos'); $('net-msg').textContent = e.type === 'peer-unavailable' ? 'O convite expirou. Peça pra convidar de novo.' : 'Sem conexão. Confira a internet e tente de novo.'; });
   },
   enviar(m) { try { this.host && this.host.send(m); } catch {} },
 };
+/* ---------- quem está online (sem código) ---------- */
+const LOBBY_ID = 'trunfoturbo-lobby-v1' + (new URLSearchParams(location.search).get('lobby') || '');
+const LOBBY = {
+  peer: null, srv: false, conns: {}, membros: {}, conn: null, lista: [], livre: true, gen: 0, t: null, convite: null, convidado: null,
+  meuId() { return this.srv ? LOBBY_ID : this.peer && this.peer.id; },
+  parar() { this.gen++; clearTimeout(this.t); try { this.peer && this.peer.destroy(); } catch {} this.peer = null; this.conn = null; this.conns = {}; this.membros = {}; this.srv = false; this.lista = []; renderOnline(); },
+  depois(ms) { this.parar(); this.t = setTimeout(() => this.iniciar(), ms ?? 700 + Math.random() * 2500); },
+  iniciar() {
+    if (!window.Peer || !P.nome) return;
+    this.parar(); const g = this.gen;
+    const p = new Peer(LOBBY_ID); this.peer = p;
+    p.on('open', () => { if (g !== this.gen) return; this.srv = true; this.atualizar(); });
+    p.on('connection', c => {
+      c.on('data', d => g === this.gen && this.noSrv(c, d));
+      c.on('close', () => { if (g !== this.gen) return; delete this.conns[c.peer]; delete this.membros[c.peer]; this.atualizar(); });
+    });
+    p.on('error', e => { if (g !== this.gen) return; e.type === 'unavailable-id' ? this.comoMembro() : this.depois(); });
+    p.on('disconnected', () => g === this.gen && this.depois());
+  },
+  comoMembro() {
+    this.parar(); const g = this.gen;
+    const p = new Peer(); this.peer = p;
+    p.on('open', () => {
+      if (g !== this.gen) return;
+      const c = p.connect(LOBBY_ID, { reliable: true }); this.conn = c;
+      c.on('open', () => g === this.gen && c.send({ t: 'oi', nome: P.nome, livre: this.livre }));
+      c.on('data', d => g === this.gen && this.receber(d));
+      c.on('close', () => g === this.gen && this.depois());
+    });
+    p.on('error', () => g === this.gen && this.depois());
+    p.on('disconnected', () => g === this.gen && this.depois());
+  },
+  noSrv(c, d) {
+    if (d.t === 'oi') { this.conns[c.peer] = c; this.membros[c.peer] = { nome: String(d.nome).slice(0, 14), livre: !!d.livre }; this.atualizar(); }
+    else if (d.t === 'status' && this.membros[c.peer]) { this.membros[c.peer].livre = !!d.livre; this.atualizar(); }
+    else if (d.t === 'convite' || d.t === 'resposta') { d.de = c.peer; this.entregar(d); }
+  },
+  entregar(d) { if (d.para === LOBBY_ID) this.receber(d); else try { this.conns[d.para] && this.conns[d.para].send(d); } catch {} },
+  atualizar() {
+    const lista = [{ id: LOBBY_ID, nome: P.nome, livre: this.livre }, ...Object.entries(this.membros).map(([id, m]) => ({ id, ...m }))];
+    for (const id in this.conns) try { this.conns[id].send({ t: 'lista', lista }); } catch {}
+    this.receber({ t: 'lista', lista });
+  },
+  mandar(d) { if (this.srv) { d.de = LOBBY_ID; this.entregar(d); } else try { this.conn && this.conn.send(d); } catch {} },
+  status(livre) { if (this.livre === livre) return; this.livre = livre; if (this.srv) this.atualizar(); else this.mandar({ t: 'status', livre }); },
+  receber(d) {
+    if (d.t === 'lista') { this.lista = d.lista.filter(x => x.id !== this.meuId()); renderOnline(); }
+    else if (d.t === 'convite') {
+      if (!this.livre || this.convite) return this.mandar({ t: 'resposta', para: d.de, aceito: false });
+      this.convite = d; $('cv-tit').textContent = `${d.nome} te chamou pra uma partida!`; $('d-convite').showModal(); navigator.vibrate?.([60, 80, 60]);
+    } else if (d.t === 'resposta' && !d.aceito && HOST && NET.sala.length < 2) {
+      NET.fechar(); G = null; ir('amigos'); $('net-msg').textContent = `${this.convidado || 'Seu amigo'} não pode agora.`;
+    }
+  },
+  convidar(id, nome) {
+    this.convidado = nome; $('net-msg').textContent = '';
+    NET.criar(() => this.mandar({ t: 'convite', para: id, nome: P.nome, code: NET.code }));
+  },
+};
+function renderOnline() {
+  const n = LOBBY.lista.length, box = $('online'); if (!box) return;
+  $('b-amigos').textContent = n ? `Jogar com amigos (${n} online)` : 'Jogar com amigos';
+  box.innerHTML = !window.Peer ? '<div class="vazio">Precisa de internet pra jogar com amigos.</div>'
+    : !LOBBY.peer || (!LOBBY.srv && !LOBBY.conn) ? '<div class="vazio">Procurando quem está online...</div>'
+    : n ? LOBBY.lista.map(j => `<div class="oj"><span class="dot ${j.livre ? '' : 'ocup'}"></span><span class="nm">${esc(j.nome)}<small>${j.livre ? 'online' : 'jogando agora'}</small></span><button data-conv="${esc(j.id)}" data-nome="${esc(j.nome)}" ${j.livre ? '' : 'disabled'}>Convidar</button></div>`).join('')
+    : '<div class="vazio">Ninguém online agora.<br>Mande o link pro seu amigo abrir o jogo.</div>';
+  box.querySelectorAll('[data-conv]').forEach(b => b.onclick = () => LOBBY.convidar(b.dataset.conv, b.dataset.nome));
+}
+$('cv-sim').onclick = () => { const d = LOBBY.convite; LOBBY.convite = null; $('d-convite').close(); if (!d) return; ultimaRodada = null; NET.entrar(d.code); };
+$('cv-nao').onclick = () => { const d = LOBBY.convite; LOBBY.convite = null; $('d-convite').close(); if (d) LOBBY.mandar({ t: 'resposta', para: d.de, aceito: false }); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && P.nome && (!LOBBY.peer || LOBBY.peer.disconnected || LOBBY.peer.destroyed)) LOBBY.iniciar(); });
 function renderSala() {
   $('s-codigo').textContent = NET.code;
-  $('s-dica').textContent = HOST ? 'Passe esse código pro seu amigo. Ele toca em "Jogar com amigos" e digitam.' : 'Esperando quem criou a sala começar.';
+  $('s-dica').textContent = HOST ? (NET.sala.length < 2 ? `Esperando ${LOBBY.convidado || 'seu amigo'} aceitar o convite...` : 'Tudo pronto!') : 'Entrando na partida...';
   $('s-jogadores').innerHTML = NET.sala.map(j => `<span class="chip">${esc(j.nome)}</span>`).join('');
   $('s-host').hidden = !HOST;
   if (HOST) { $('b-comecar').disabled = NET.sala.length < 2; $('b-addbot').disabled = NET.sala.length >= MAXJ; }
@@ -509,6 +587,7 @@ function telaGaragem() {
 function ir(t) {
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
   if (t !== 'mesa') deck(false);
+  LOBBY.status(!['mesa', 'sala', 'fim'].includes(t));
   if (t === 'time') { escolhaTime = []; telaTime(); }
   if (t === 'garagem') telaGaragem();
   if (t === 'inicio') { $('ola').textContent = `Olá, ${P.nome || 'piloto'}! ${P.colecao.length} de ${CARTAS.length} cartas na garagem.`; }
@@ -517,15 +596,13 @@ function ir(t) {
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.ir === 'inicio') { NET.fechar(); G = null; V = null; } ir(b.dataset.ir); });
 document.querySelectorAll('[data-bots]').forEach(b => b.onclick = () => { ultimaRodada = null; iniciarLocal(+b.dataset.bots); });
 $('b-regras').onclick = () => $('d-regras').showModal();
-$('b-criar').onclick = () => { if (!window.Peer) return $('net-msg').textContent = 'Precisa de internet pra jogar com amigos.'; NET.criar(); };
-$('b-entrar').onclick = () => { if (!window.Peer) return $('net-msg').textContent = 'Precisa de internet pra jogar com amigos.'; NET.entrar($('i-codigo').value); };
 $('b-sair-sala').onclick = () => { NET.fechar(); G = null; V = null; ir('amigos'); };
 $('b-addbot').onclick = () => { const n = NET.sala.filter(j => j.bot).length; NET.sala.push({ id: 'bot' + n, nome: NOMES_BOT[n] || 'PC', mao: embaralha(CARTAS.map(c => c.id)).slice(0, 8), bot: true }); NET.salaMudou(); };
 $('b-comecar').onclick = () => { ultimaRodada = null; G = novoJogo(NET.sala.map(j => ({ ...j, mao: [...j.mao] }))); depois(); };
-$('b-nome').onclick = () => { const n = $('i-nome').value.trim(); if (!n) return; P.nome = n.slice(0, 14); salvar(); $('d-nome').close(); ir('inicio'); };
+$('b-nome').onclick = () => { const n = $('i-nome').value.trim(); if (!n) return; P.nome = n.slice(0, 14); salvar(); $('d-nome').close(); ir('inicio'); LOBBY.iniciar(); };
 
 carregar(); ir('inicio');
-if (!P.nome) $('d-nome').showModal();
+if (!P.nome) $('d-nome').showModal(); else LOBBY.iniciar();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body></html>
