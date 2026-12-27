@@ -100,6 +100,7 @@ h2{font-size:26px;font-weight:900;margin:6px 0 10px}
 .rv .t{flex:1;line-height:1.1}.rv .t small{color:var(--mt);display:block;font-size:14px}
 .rv .val{font-weight:900;font-size:21px;text-align:right}
 #jogar{margin-top:10px}
+#b-som{position:fixed;top:8px;right:8px;z-index:6;width:42px;height:42px;min-height:0;border-radius:50%;background:#1d1d23cc;border:2px solid #444;font-size:18px;padding:0}
 /* online */
 .oj{display:flex;align-items:center;gap:10px;background:var(--pn);border-radius:12px;padding:8px 10px;margin:8px 0;font-weight:800;font-size:19px}
 .oj .dot{width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
@@ -193,6 +194,7 @@ dialog li{margin:0 0 6px 20px}
   <div class="grade" id="g-grade"></div>
 </section>
 
+<button id="b-som" aria-label="Som"></button>
 <div id="deck" hidden><button class="bar" id="deck-bar"><span class="seta">▲</span><span id="deck-tit">Seu deck</span></button><div class="lista" id="deck-lista"></div></div>
 
 <dialog id="d-convite"><h2 id="cv-tit"></h2><p class="aviso" style="text-align:left">Partida de 8 rodadas, com o seu time.</p><div class="row"><button class="btn sec" id="cv-nao">Agora não</button><button class="btn pri" id="cv-sim">Aceitar</button></div></dialog>
@@ -209,6 +211,7 @@ dialog li{margin:0 0 6px 20px}
 <p class="aviso" style="text-align:left">Fotos dos carros geradas por IA. Jogo de fã, de uso pessoal, sem ligação com o estúdio.</p><p class="aviso" style="text-align:left;font-size:11px">Fotos dos personagens: cartazes e cenas dos filmes (Universal Pictures), via Fast &amp; Furious Wiki. Uso pessoal, sem fins comerciais.</p>
 <button class="btn sec" onclick="this.closest('dialog').close()">Fechar</button></dialog>
 
+<script src="som.js"></script>
 <script src="cartas.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -451,7 +454,7 @@ const LOBBY = {
     if (d.t === 'lista') { this.lista = d.lista.filter(x => x.id !== this.meuId()); renderOnline(); }
     else if (d.t === 'convite') {
       if (!this.livre || this.convite) return this.mandar({ t: 'resposta', para: d.de, aceito: false });
-      this.convite = d; $('cv-tit').textContent = `${d.nome} te chamou pra uma partida!`; $('d-convite').showModal(); navigator.vibrate?.([60, 80, 60]);
+      this.convite = d; SOM.efeito('convite'); $('cv-tit').textContent = `${d.nome} te chamou pra uma partida!`; $('d-convite').showModal(); navigator.vibrate?.([60, 80, 60]);
     } else if (d.t === 'resposta' && !d.aceito && HOST && NET.sala.length < 2) {
       NET.fechar(); G = null; ir('amigos'); $('net-msg').textContent = `${this.convidado || 'Seu amigo'} não pode agora.`;
     }
@@ -483,7 +486,7 @@ function renderSala() {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- tela da mesa ---------- */
-let sel = null, selK = null, ultimaRodada = null, contada = null;
+let sel = null, selK = null, ultimaRodada = null, contada = null, somRodada = null;
 function render() {
   if (!V) return;
   if (V.fase === 'fim') return fim();
@@ -520,6 +523,8 @@ function render() {
     const cards = area.querySelectorAll('.duelo .card');
     ord.forEach((j, i) => { if (R.venc.includes(j.id) && R.venc.length < ord.length) cards[i].classList.add('venceu'); });
     requestAnimationFrame(() => requestAnimationFrame(() => cards.forEach(c => c.classList.add('foc'))));
+    const chaveSom = (V.id || '') + ':' + V.n;
+    if (somRodada !== chaveSom) { somRodada = chaveSom; setTimeout(() => SOM.efeito(R.venc.length === ord.length ? 'empate' : ganhei ? 'ganhou' : 'perdeu'), 1000); }
     deck(false);
   }
 }
@@ -542,7 +547,7 @@ function fim() {
   $('f-rank').innerHTML = rank.map((j, i) => `<span class="chip">${i + 1}º ${esc(j.id === ME ? 'Você' : j.nome)} · ${j.pontos}</span>`).join('');
   const chave = V.id;
   if (contada !== chave) {
-    contada = chave; P.partidas++;
+    contada = chave; P.partidas++; setTimeout(() => SOM.efeito(venci ? 'vitoria' : 'derrota'), 250);
     if (venci) { P.vitorias++; const falta = CARTAS.filter(c => !P.colecao.includes(c.id)); P.ultimoPacote = falta.length ? falta[Math.floor(Math.random() * falta.length)].id : null; if (P.ultimoPacote) P.colecao.push(P.ultimoPacote); }
     else P.ultimoPacote = undefined;
     salvar();
@@ -552,7 +557,7 @@ function fim() {
   else if (!P.ultimoPacote) fp.innerHTML = '<p class="aviso">Sua coleção está completa: você tem as 40 cartas!</p>';
   else {
     fp.innerHTML = `<p class="aviso">Você ganhou um pacote! Toque pra abrir.</p><div class="pacote" id="pac"><div class="in"><div class="vs">TRUNFO<br>TURBO<small>carta nova</small></div><div class="fr">${cartaHTML(P.ultimoPacote)}</div></div></div><p class="aviso" id="pac-dica" hidden>Ela já está na sua garagem. Vá em "Meu time" pra escalar.</p>`;
-    $('pac').onclick = () => { $('pac').classList.add('aberto'); $('pac-dica').hidden = false; navigator.vibrate?.([40, 60, 40]); };
+    $('pac').onclick = () => { if (!$('pac').classList.contains('aberto')) SOM.efeito('pacote'); $('pac').classList.add('aberto'); $('pac-dica').hidden = false; navigator.vibrate?.([40, 60, 40]); };
   }
   $('b-denovo').textContent = HOST && NET.peer ? 'Jogar de novo com a sala' : HOST ? 'Jogar de novo' : 'Voltar pra sala';
 }
@@ -588,6 +593,7 @@ function ir(t) {
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
   if (t !== 'mesa') deck(false);
   LOBBY.status(!['mesa', 'sala', 'fim'].includes(t));
+  SOM.tela(t);
   if (t === 'time') { escolhaTime = []; telaTime(); }
   if (t === 'garagem') telaGaragem();
   if (t === 'inicio') { $('ola').textContent = `Olá, ${P.nome || 'piloto'}! ${P.colecao.length} de ${CARTAS.length} cartas na garagem.`; }
@@ -601,6 +607,15 @@ $('b-addbot').onclick = () => { const n = NET.sala.filter(j => j.bot).length; NE
 $('b-comecar').onclick = () => { ultimaRodada = null; G = novoJogo(NET.sala.map(j => ({ ...j, mao: [...j.mao] }))); depois(); };
 $('b-nome').onclick = () => { const n = $('i-nome').value.trim(); if (!n) return; P.nome = n.slice(0, 14); salvar(); $('d-nome').close(); ir('inicio'); LOBBY.iniciar(); };
 
+const ICO = { tudo: '🔊', efeitos: '🔉', mudo: '🔇' }, DICA = { tudo: 'Música e efeitos', efeitos: 'Só efeitos', mudo: 'Sem som' };
+function somBotao() { $('b-som').textContent = ICO[SOM.modo]; $('b-som').title = DICA[SOM.modo]; }
+$('b-som').onclick = e => { e.stopPropagation(); SOM.trocarModo(); somBotao(); SOM.efeito('clique'); };
+document.addEventListener('pointerdown', e => {
+  SOM.gesto();
+  const b = e.target.closest('button'); if (!b || b.id === 'b-som' || b.disabled) return;
+  if (b.dataset.k != null) SOM.efeito('atributo'); else if (b.id === 'jogar') SOM.efeito('jogar'); else if (b.dataset.id && b.closest('#deck')) SOM.efeito('carta'); else SOM.efeito('clique');
+}, true);
+somBotao();
 carregar(); ir('inicio');
 if (!P.nome) $('d-nome').showModal(); else LOBBY.iniciar();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
